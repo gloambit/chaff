@@ -1,0 +1,11 @@
+/chaff
+
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+test_data/
+
+.vscode/

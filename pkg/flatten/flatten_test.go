@@ -25,3 +25,23 @@ func TestScalar(t *testing.T) {
 		}
 	}
 }
+
+func TestQuoteIfNeeded(t *testing.T) {
+	tests := []struct {
+		in   string
+		want string
+	}{
+		{in: `abc`, want: `abc`},
+		{in: ``, want: `""`},
+		{in: `a b`, want: `"a b"`},
+		{in: `say "hi"`, want: `"say \"hi\""`},
+		{in: `C:\Program Files\x`, want: `"C:\Program Files\x"`},
+		{in: `C:\My Dir\`, want: `"C:\My Dir\\"`},
+	}
+	for _, tc := range tests {
+		got := quoteIfNeeded(tc.in)
+		if got != tc.want {
+			t.Errorf("quoteIfNeeded(%q) = %q; want %q", tc.in, got, tc.want)
+		}
+	}
+}

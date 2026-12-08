@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"strconv"
+	"strings"
 )
 
 // Decode transforms JSON data into a map, keeping numbers exact.
@@ -31,4 +32,32 @@ func scalar(v any) (string, bool) {
 	default:
 		return "", false
 	}
+}
+
+// quoteIfNeeded keeps different command lines from appearing identical when grouping.
+func quoteIfNeeded(s string) string {
+	if s != "" && !strings.ContainsAny(s, " \"") {
+		return s
+	}
+	var b strings.Builder
+	b.WriteByte('"')
+	slashes := 0
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch c {
+		case '\\':
+			slashes++
+		case '"':
+			b.WriteString(strings.Repeat(`\`, slashes))
+			b.WriteByte('\\')
+			slashes = 0
+		default:
+			slashes = 0
+		}
+		b.WriteByte(c)
+	}
+	b.WriteString(strings.Repeat(`\`, slashes))
+	b.WriteByte('"')
+	return b.String()
+
 }

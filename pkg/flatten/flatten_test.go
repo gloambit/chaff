@@ -45,3 +45,24 @@ func TestQuoteIfNeeded(t *testing.T) {
 		}
 	}
 }
+
+func TestPut(t *testing.T) {
+	out := map[string]string{}
+	collided := map[string]bool{}
+	put(out, collided, "a", "1")
+	put(out, collided, "b", "x y")
+	put(out, collided, "b", "z")
+	put(out, collided, "b", "w v")
+	if out["a"] != "1" {
+		t.Errorf("out[a] = %q; want %q", out["a"], "1")
+	}
+	if collided["a"] {
+		t.Errorf("a should not be collided")
+	}
+	if out["b"] != `"x y" z "w v"` {
+		t.Errorf("out[b] = %q; want %q", out["b"], `"x y" z "w v"`)
+	}
+	if !collided["b"] {
+		t.Errorf("b should be collided")
+	}
+}

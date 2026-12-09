@@ -61,3 +61,17 @@ func quoteIfNeeded(s string) string {
 	return b.String()
 
 }
+
+// put adds one key to the output map and records collisions.
+func put(out map[string]string, collided map[string]bool, key, val string) {
+	old, exists := out[key]
+	if !exists {
+		out[key] = val
+		return
+	}
+	if !collided[key] {
+		old = quoteIfNeeded(old)
+	}
+	out[key] = old + " " + quoteIfNeeded(val)
+	collided[key] = true
+}

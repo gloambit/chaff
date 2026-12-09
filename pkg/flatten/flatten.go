@@ -3,6 +3,8 @@ package flatten
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -74,4 +76,44 @@ func put(out map[string]string, collided map[string]bool, key, val string) {
 	}
 	out[key] = old + " " + quoteIfNeeded(val)
 	collided[key] = true
+}
+
+// walk meets every value in a nested event then builds a flat key for every value along the way.
+func walk(prefix string, v any, out map[string]string, collided map[string]bool) {
+	switch x := v.(type) {
+	case map[string]any:
+		if prefix != "" && len(x) == 0 {
+			put(out, collided, prefix, "")
+			return
+		}
+		for _, k := range slices.Sorted(maps.Keys(x)) {
+			key := k
+			if prefix != "" {
+				key = prefix + "." + key
+			}
+			walk(key, x[k], out, collided)
+		}
+	case []any:
+		if len(x) == 0 {
+			put(out, collided, prefix, "")
+			return
+		}
+		parts := make([]string, 0, len(x))
+		allScalar := true
+		for i, el := range x {
+			walk(prefix+"."+strconv.Itoa(i), el, out, collided)
+			s, ok := scalar(el)
+			if !ok {
+				allScalar = false
+				continue
+			}
+			parts = append(parts, quoteIfNeeded(s))
+		}
+		if allScalar {
+			put(out, collided, prefix, strings.Join(parts, " "))
+		}
+	default:
+		s, _ := scalar(v)
+		put(out, collided, prefix, s)
+	}
 }

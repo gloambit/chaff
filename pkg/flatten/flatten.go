@@ -117,3 +117,12 @@ func walk(prefix string, v any, out map[string]string, collided map[string]bool)
 		put(out, collided, prefix, s)
 	}
 }
+
+// Map takes a decoded event then flattens it and returns flat key value pairs, in addition to a sorted list of keys that collided.
+func Map(m map[string]any) (map[string]string, []string) {
+	out := map[string]string{}
+	collided := map[string]bool{}
+	walk("", m, out, collided)
+	keys := slices.Sorted(maps.Keys(collided))
+	return out, keys
+}

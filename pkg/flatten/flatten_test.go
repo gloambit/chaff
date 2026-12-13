@@ -2,6 +2,8 @@ package flatten
 
 import (
 	"encoding/json"
+	"maps"
+	"slices"
 	"testing"
 )
 
@@ -64,5 +66,44 @@ func TestPut(t *testing.T) {
 	}
 	if !collided["b"] {
 		t.Errorf("b should be collided")
+	}
+}
+
+func TestMap(t *testing.T) {
+	tests := []struct {
+		in       string
+		want     map[string]string
+		wantKeys []string
+	}{
+		{
+			in:   `{"user": "bob", "process": {"pid": 42}}`,
+			want: map[string]string{"user": "bob", "process.pid": "42"},
+		},
+		{
+			in:   `{"args": ["-k", "a b"]}`,
+			want: map[string]string{"args": `-k "a b"`, "args.0": "-k", "args.1": "a b"},
+		},
+		{
+			in:   `{"tags": {}, "list": [], "user": null}`,
+			want: map[string]string{"tags": "", "list": "", "user": ""},
+		},
+		{
+			in:       `{"a.b": "1", "a": {"b": "2"}}`,
+			want:     map[string]string{"a.b": "2 1"},
+			wantKeys: []string{"a.b"},
+		},
+	}
+	for _, tc := range tests {
+		m, err := Decode([]byte(tc.in))
+		if err != nil {
+			t.Fatalf("Decode(%s): %v", tc.in, err)
+		}
+		got, keys := Map(m)
+		if !maps.Equal(got, tc.want) {
+			t.Errorf("Map(%s) = %v; want %v", tc.in, got, tc.want)
+		}
+		if !slices.Equal(keys, tc.wantKeys) {
+			t.Errorf("Map(%s) keys = %v; want %v", tc.in, keys, tc.wantKeys)
+		}
 	}
 }

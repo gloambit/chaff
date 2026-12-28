@@ -1,5 +1,8 @@
 # CHAFF
 
+## Status
+This project is in early development, not usable yet and the below features are not fully developed yet. Treat this README as a "plan" rather than a feature-list.
+
 ## What it is
 Chaff is a detection-tuning tool that reveals why rules trigger on benign logs and suggests exclusions, removing the time-sink to correlate manually in the SIEM. Chaff doesn't use ML or LLMs. Instead, it uses counting, grouping, and pattern matching. No data leaves the environment, no third-party lookups.
 

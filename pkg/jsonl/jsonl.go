@@ -45,8 +45,8 @@ func (r *Reader) Events() iter.Seq[map[string]any] {
 			if !yield(ev) {
 				return
 			}
-			r.err = sc.Err()
 		}
+		r.err = sc.Err()
 	}
 }
 
